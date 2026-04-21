@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>BaoThuc</title>
+<meta name="description" content="Ứng dụng báo thức thông minh — tắt bằng cách giải toán hoặc câu hỏi lịch sử Việt Nam">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --bg:#0a0e1a;--card:#1b1f2c;--card-hi:#262a37;--surface:#171b28;
+  --primary:#6c63ff;--primary-light:#c4c0ff;--primary-dim:rgba(108,99,255,0.15);
+  --success:#43e97b;--danger:#ff6584;--warning:#f7971e;
+  --text:#dfe2f3;--text2:#8892b0;--text3:#464555;
+  --border:rgba(255,255,255,0.06);
+}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;display:flex;justify-content:center;min-height:100vh;}
+.phone{width:390px;min-height:100vh;background:var(--bg);display:flex;flex-direction:column;position:relative;overflow-x:hidden;}
+
+/* Header */
+.header{display:flex;align-items:center;justify-content:space-between;padding:52px 24px 12px;}
+.logo{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:20px;}
+.icon-btn{width:40px;height:40px;display:flex;align-items:center;justify-content:center;background:var(--surface);border-radius:12px;cursor:pointer;border:none;color:var(--text2);transition:background 0.2s;}
+.icon-btn:hover{background:var(--card);}
+.icon-btn .material-icons{font-size:20px;}
+
+/* Clock */
+.clock-section{padding:8px 24px 24px;}
+.clock-time{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:76px;line-height:1;color:var(--text);text-shadow:0 0 40px rgba(108,99,255,0.4),0 0 80px rgba(108,99,255,0.15);}
+.clock-date{font-size:14px;color:var(--text2);margin-top:8px;}
+
+/* Section */
+.section-header{display:flex;align-items:center;justify-content:space-between;padding:0 24px 14px;}
+.section-left{display:flex;align-items:center;gap:10px;}
+.section-title{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:18px;}
+.section-badge{background:var(--primary-dim);color:var(--primary-light);font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px;letter-spacing:0.5px;}
+
+/* Alarm list */
+.alarms-list{padding:0 24px;display:flex;flex-direction:column;gap:12px;flex:1;}
+
+/* Empty state */
+.empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:48px 0;color:var(--text3);}
+.empty-state .material-icons{font-size:48px;}
+.empty-state p{font-size:14px;text-align:center;line-height:1.5;}
+
+/* Alarm card */
+.alarm-card{background:var(--card);border-radius:20px;padding:18px 20px;position:relative;overflow:hidden;transition:transform 0.15s,box-shadow 0.2s;}
+.alarm-card.enabled{box-shadow:0 4px 24px rgba(108,99,255,0.08);}
+.alarm-card.disabled{opacity:0.55;}
+.alarm-card-inner{cursor:pointer;}
+
+.alarm-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+.alarm-meta{display:flex;align-items:center;gap:6px;}
+.alarm-type-icon{font-size:13px;}
+.alarm-name{font-size:11px;font-weight:600;color:var(--text2);letter-spacing:0.7px;text-transform:uppercase;}
+.alarm-badges{display:flex;gap:4px;align-items:center;}
+.diff-badge{font-size:10px;padding:2px 6px;border-radius:999px;font-weight:600;background:rgba(255,255,255,0.06);color:var(--text3);}
+
+/* Toggle */
+.toggle-wrap{position:relative;width:50px;height:28px;flex-shrink:0;}
+.toggle-wrap input{opacity:0;width:0;height:0;}
+.slider{position:absolute;inset:0;border-radius:999px;background:var(--text3);cursor:pointer;transition:background 0.3s;}
+.slider::before{content:'';position:absolute;width:22px;height:22px;background:#fff;border-radius:50%;top:3px;left:3px;transition:transform 0.3s;}
+.toggle-wrap input:checked + .slider{background:var(--primary);}
+.toggle-wrap input:checked + .slider::before{transform:translateX(22px);}
+
+.alarm-time-row{display:flex;align-items:baseline;gap:6px;margin-bottom:8px;}
+.alarm-hour{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:44px;line-height:1;color:var(--text);}
+.alarm-ampm{font-size:14px;color:var(--text2);font-weight:500;}
+.alarm-until{font-size:12px;color:var(--primary-light);font-weight:500;background:var(--primary-dim);padding:2px 8px;border-radius:999px;}
+
+.alarm-days{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:0;}
+.day-tag{font-size:12px;font-weight:600;color:var(--primary-light);background:var(--primary-dim);padding:3px 8px;border-radius:999px;}
+.alarm-card.disabled .day-tag{color:var(--text3);background:rgba(255,255,255,0.04);}
+
+/* Right column: toggle + delete */
+.alarm-right{display:flex;flex-direction:column;align-items:center;gap:8px;flex-shrink:0;}
+.delete-btn{width:28px;height:28px;background:rgba(255,101,132,0.1);border:none;border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--danger);transition:background 0.2s;}
+.delete-btn:hover{background:rgba(255,101,132,0.22);}
+.delete-btn .material-icons{font-size:15px;}
+
+/* FAB add button */
+.add-btn-wrap{padding:20px 24px 8px;}
+.add-btn{width:100%;height:56px;border-radius:999px;border:none;cursor:pointer;background:var(--primary-dim);color:var(--primary-light);font-family:'Inter',sans-serif;font-size:16px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;transition:background 0.2s,transform 0.15s;}
+.add-btn:hover{background:rgba(108,99,255,0.25);transform:translateY(-1px);}
+.add-btn .material-icons{font-size:20px;}
+
+/* Bottom nav */
+.bottom-nav{background:rgba(10,14,26,0.95);backdrop-filter:blur(20px);display:flex;justify-content:space-around;padding:12px 0 28px;border-top:1px solid var(--border);}
+.nav-item{display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:4px 20px;border-radius:12px;transition:background 0.2s;}
+.nav-item .material-icons{font-size:24px;color:var(--text3);}
+.nav-item span.label{font-size:10px;color:var(--text3);}
+.nav-item.active{background:var(--primary-dim);}
+.nav-item.active .material-icons,.nav-item.active span.label{color:var(--primary-light);}
+
+/* Test alarm button (dev) */
+.test-bar{background:rgba(255,150,50,0.08);border:1px dashed rgba(255,150,50,0.2);border-radius:12px;padding:10px 16px;margin:0 24px 12px;display:flex;align-items:center;justify-content:space-between;}
+.test-bar span{font-size:12px;color:var(--warning);}
+.test-btn{padding:6px 14px;border-radius:999px;border:none;background:rgba(247,151,30,0.15);color:var(--warning);font-size:12px;font-weight:600;cursor:pointer;}
+
+/* Toast */
+.toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:var(--card-hi);color:var(--text);padding:12px 20px;border-radius:999px;font-size:13px;font-weight:500;opacity:0;transition:opacity 0.3s;pointer-events:none;white-space:nowrap;z-index:100;border:1px solid var(--border);}
+.toast.show{opacity:1;}
+</style>
+</head>
+<body>
+<div class="phone">
+
+  <!-- Header -->
+  <div class="header">
+    <button class="icon-btn" id="btnAlarmIcon"><span class="material-icons">alarm</span></button>
+    <div class="logo">BaoThuc</div>
+    <button class="icon-btn" onclick="window.location.href='settings.html'"><span class="material-icons">settings</span></button>
+  </div>
+
+  <!-- Clock -->
+  <div class="clock-section">
+    <div class="clock-time" id="clock">--:--</div>
+    <div class="clock-date" id="date">...</div>
+  </div>
+
+  <!-- Section header -->
+  <div class="section-header">
+    <div class="section-left">
+      <div class="section-title">Báo thức của bạn</div>
+      <div class="section-badge" id="activeCount">0 hoạt động</div>
+    </div>
+  </div>
+
+  <!-- Test bar -->
+  <div class="test-bar">
+    <span>🔔 Thử nghiệm báo thức</span>
+    <button class="test-btn" onclick="testAlarm()">Reo ngay!</button>
+  </div>
+
+  <!-- Alarm list -->
+  <div class="alarms-list" id="alarmList"></div>
+
+  <!-- Add -->
+  <div class="add-btn-wrap">
+    <button class="add-btn" onclick="window.location.href='add-alarm.html'">
+      <span class="material-icons">add_circle_outline</span>
+      Thêm báo thức
+    </button>
+  </div>
+
+  <!-- Bottom nav -->
+  <div class="bottom-nav">
+    <div class="nav-item active">
+      <span class="material-icons">alarm</span>
+      <span class="label">Báo thức</span>
+    </div>
+    <div class="nav-item" onclick="window.location.href='settings.html'">
+      <span class="material-icons">tune</span>
+      <span class="label">Cài đặt</span>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script src="app.js"></script>
+<script>
+const DAYS_LABEL = ['CN','T2','T3','T4','T5','T6','T7'];
+
+function renderAlarms() {
+  seedIfEmpty();
+  const alarms = getAlarms();
+  const list = document.getElementById('alarmList');
+  const active = alarms.filter(a => a.enabled).length;
+  document.getElementById('activeCount').textContent = active + ' hoạt động';
+
+  if (alarms.length === 0) {
+    list.innerHTML = `<div class="empty-state">
+      <span class="material-icons">alarm_off</span>
+      <p>Chưa có báo thức nào.<br>Nhấn "Thêm báo thức" để bắt đầu!</p>
+    </div>`;
+    return;
+  }
+
+  list.innerHTML = alarms.map(a => `
+    <div class="alarm-card ${a.enabled ? 'enabled' : 'disabled'}" id="card_${a.id}">
+      <div class="alarm-card-inner" onclick="editAlarm('${a.id}')">
+        <div class="alarm-top">
+          <div class="alarm-meta">
+            <span class="alarm-type-icon">${typeIcon(a.type)}</span>
+            <span class="alarm-name">${a.name || typeLabel(a.type)}</span>
+            <span class="diff-badge">${diffLabel(a.difficulty)}</span>
+          </div>
+          <div class="alarm-right" onclick="event.stopPropagation()">
+            <label class="toggle-wrap">
+              <input type="checkbox" ${a.enabled ? 'checked' : ''} onchange="handleToggle('${a.id}',this)">
+              <span class="slider"></span>
+            </label>
+            <button class="delete-btn" onclick="handleDelete('${a.id}')" title="Xóa">
+              <span class="material-icons">delete</span>
+            </button>
+          </div>
+        </div>
+        <div class="alarm-time-row">
+          <span class="alarm-hour">${formatTime(a.hour, a.minute)}</span>
+          ${a.enabled ? `<span class="alarm-until">${timeUntilAlarm(a.hour, a.minute)}</span>` : ''}
+        </div>
+        <div class="alarm-days">
+          ${(a.days||[]).map(d => `<span class="day-tag">${DAYS_LABEL[d]}</span>`).join('')}
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function handleToggle(id, checkbox) {
+  const alarm = toggleAlarm(id);
+  const card = document.getElementById('card_' + id);
+  if (alarm.enabled) {
+    card.classList.replace('disabled','enabled');
+    showToast(`⏰ Báo thức sẽ reo sau ${timeUntilAlarm(alarm.hour, alarm.minute).replace('Còn ','')}`);
+  } else {
+    card.classList.replace('enabled','disabled');
+    showToast('🔕 Báo thức đã tắt');
+  }
+  renderAlarms();
+}
+
+function handleDelete(id) {
+  if (!confirm('Xóa báo thức này?')) return;
+  deleteAlarm(id);
+  renderAlarms();
+  showToast('🗑 Đã xóa báo thức');
+}
+
+function editAlarm(id) {
+  window.location.href = 'add-alarm.html?id=' + id;
+}
+
+function testAlarm() {
+  const alarms = getAlarms();
+  if (alarms.length === 0) { showToast('⚠️ Chưa có báo thức nào!'); return; }
+  const alarm = alarms.find(a => a.enabled) || alarms[0];
+  setActiveAlarm(alarm.id);
+  window.location.href = 'alarm-ring.html';
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// Live clock
+function tick() {
+  const n = new Date();
+  document.getElementById('clock').textContent =
+    String(n.getHours()).padStart(2,'0') + ':' + String(n.getMinutes()).padStart(2,'0');
+  const days = ['Chủ Nhật','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy'];
+  const mo = String(n.getMonth()+1).padStart(2,'0');
+  const d  = String(n.getDate()).padStart(2,'0');
+  document.getElementById('date').textContent =
+    days[n.getDay()] + ', ' + d + '/' + mo + '/' + n.getFullYear();
+}
+tick(); setInterval(tick, 1000);
+renderAlarms();
+</script>
+</body>
+</html>

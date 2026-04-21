@@ -1,0 +1,18 @@
+{
+  "name": "baothucios",
+  "version": "1.0.0",
+  "description": "Ứng dụng báo thức buộc bạn phải **giải toán** hoặc **trả lời câu hỏi lịch sử Việt Nam** để tắt chuông.",
+  "main": "app.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@capacitor/cli": "^8.3.1",
+    "@capacitor/core": "^8.3.1",
+    "@capacitor/ios": "^8.3.1"
+  }
+}

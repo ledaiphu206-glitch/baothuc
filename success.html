@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Chính xác! — BaoThuc</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:#071a0f;display:flex;justify-content:center;overflow:hidden;font-family:'Inter',sans-serif;}
+.phone{width:390px;height:100vh;background:linear-gradient(180deg,#0d2b1a 0%,#071810 45%,#050e0a 100%);display:flex;flex-direction:column;position:relative;overflow:hidden;}
+.glow-center{position:absolute;top:30%;left:50%;transform:translate(-50%,-50%);width:340px;height:340px;background:radial-gradient(circle,rgba(67,233,123,0.18) 0%,transparent 65%);pointer-events:none;}
+.header{display:flex;align-items:center;justify-content:center;padding:52px 24px 0;position:relative;}
+.close-btn{position:absolute;left:24px;width:32px;height:32px;background:rgba(255,255,255,0.08);border:none;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;color:rgba(255,255,255,0.5);}
+.close-btn .material-icons{font-size:18px;}
+.app-name{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:16px;color:#c4c0ff;letter-spacing:3px;text-transform:uppercase;}
+.main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 32px;gap:0;}
+.check-wrap{margin-bottom:32px;}
+.check-outer{width:110px;height:110px;border-radius:50%;background:rgba(67,233,123,0.15);display:flex;align-items:center;justify-content:center;animation:popIn 0.6s cubic-bezier(0.34,1.56,0.64,1);}
+.check-inner{width:82px;height:82px;border-radius:50%;background:#43e97b;display:flex;align-items:center;justify-content:center;box-shadow:0 0 40px rgba(67,233,123,0.6),0 0 80px rgba(67,233,123,0.25);}
+.check-inner .material-icons{font-size:42px;color:#051a0d;}
+@keyframes popIn{0%{transform:scale(0);opacity:0;}70%{transform:scale(1.08);}100%{transform:scale(1);opacity:1;}}
+.s-title{font-family:'Space Grotesk',sans-serif;font-size:30px;font-weight:700;color:#fff;animation:fadeUp 0.5s 0.3s both;}
+.s-sub{font-size:15px;color:rgba(255,255,255,0.5);margin-top:6px;margin-bottom:32px;animation:fadeUp 0.5s 0.4s both;}
+@keyframes fadeUp{0%{opacity:0;transform:translateY(12px);}100%{opacity:1;transform:translateY(0);}}
+.quote-card{background:rgba(255,255,255,0.06);backdrop-filter:blur(12px);border-radius:20px;padding:24px;width:100%;animation:fadeUp 0.5s 0.5s both;}
+.quote-mark{font-size:26px;color:rgba(67,233,123,0.5);font-family:Georgia,serif;margin-bottom:10px;display:block;}
+.quote-text{font-size:17px;font-style:italic;color:rgba(255,255,255,0.85);line-height:1.65;}
+.auto-close{position:absolute;bottom:36px;text-align:center;font-size:11px;font-weight:600;color:rgba(255,255,255,0.2);letter-spacing:1.5px;text-transform:uppercase;animation:fadeUp 0.5s 0.8s both;}
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="glow-center"></div>
+  <div class="header">
+    <button class="close-btn" onclick="window.location.href='index.html'">
+      <span class="material-icons">close</span>
+    </button>
+    <div class="app-name">Pulse</div>
+  </div>
+  <div class="main">
+    <div class="check-wrap">
+      <div class="check-outer">
+        <div class="check-inner"><span class="material-icons">check</span></div>
+      </div>
+    </div>
+    <div class="s-title">Chính xác! 🎉</div>
+    <div class="s-sub">Báo thức đã tắt</div>
+    <div class="quote-card">
+      <span class="quote-mark">"</span>
+      <div class="quote-text" id="quoteText">Chào buổi sáng! Hôm nay là một ngày tuyệt vời 🌅</div>
+    </div>
+  </div>
+  <div class="auto-close" id="autoClose">Tự động đóng sau 3 giây...</div>
+</div>
+<script>
+const q = localStorage.getItem('baothuc_quote') ||
+  'Chào buổi sáng! Hôm nay là một ngày tuyệt vời 🌅';
+document.getElementById('quoteText').textContent = q;
+let secs = 3;
+const el = document.getElementById('autoClose');
+setInterval(() => {
+  secs--;
+  el.textContent = `Tự động đóng sau ${secs} giây...`;
+  if (secs <= 0) window.location.href = 'index.html';
+}, 1000);
+</script>
+</body>
+</html>

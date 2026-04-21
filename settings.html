@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Cài đặt — BaoThuc</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --bg:#0a0e1a;--card:#1b1f2c;--surface:#171b28;
+  --primary:#6c63ff;--primary-light:#c4c0ff;--primary-dim:rgba(108,99,255,0.15);
+  --text:#dfe2f3;--text2:#8892b0;--text3:#464555;--border:rgba(255,255,255,0.06);
+  --danger:#ff6584;
+}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;display:flex;justify-content:center;}
+.phone{width:390px;min-height:100vh;background:var(--bg);}
+.header{display:flex;align-items:center;gap:14px;padding:52px 24px 20px;}
+.back-btn{width:38px;height:38px;border:none;background:var(--surface);border-radius:12px;color:var(--text);cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.back-btn .material-icons{font-size:22px;}
+.header-title{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:20px;}
+.section-title{font-size:11px;font-weight:700;color:var(--text2);letter-spacing:1.5px;text-transform:uppercase;padding:16px 24px 8px;}
+.setting-card{background:var(--card);margin:0 16px 4px;border-radius:16px;overflow:hidden;}
+.setting-row{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--border);}
+.setting-row:last-child{border-bottom:none;}
+.setting-left{display:flex;align-items:center;gap:12px;}
+.setting-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;}
+.setting-icon.purple{background:var(--primary-dim);}
+.setting-icon.orange{background:rgba(247,151,30,0.15);}
+.setting-icon.green{background:rgba(67,233,123,0.12);}
+.setting-icon.red{background:rgba(255,101,132,0.12);}
+.setting-icon .material-icons{font-size:18px;color:var(--primary-light);}
+.setting-icon.orange .material-icons{color:#f7971e;}
+.setting-icon.green .material-icons{color:#43e97b;}
+.setting-icon.red .material-icons{color:#ff6584;}
+.setting-name{font-size:15px;font-weight:500;}
+.setting-desc{font-size:12px;color:var(--text2);margin-top:2px;}
+.setting-value{font-size:14px;color:var(--primary-light);font-weight:600;}
+.toggle-wrap{position:relative;width:50px;height:28px;flex-shrink:0;}
+.toggle-wrap input{opacity:0;width:0;height:0;}
+.slider{position:absolute;inset:0;border-radius:999px;background:var(--text3);cursor:pointer;transition:background 0.3s;}
+.slider::before{content:'';position:absolute;width:22px;height:22px;background:#fff;border-radius:50%;top:3px;left:3px;transition:transform 0.3s;}
+.toggle-wrap input:checked + .slider{background:var(--primary);}
+.toggle-wrap input:checked + .slider::before{transform:translateX(22px);}
+select.setting-select{background:var(--surface);border:1px solid var(--border);color:var(--primary-light);border-radius:8px;padding:6px 10px;font-size:13px;font-family:'Inter',sans-serif;cursor:pointer;outline:none;}
+.danger-btn{width:calc(100%-32px);margin:8px 16px;height:50px;border-radius:14px;border:1.5px solid rgba(255,101,132,0.25);background:rgba(255,101,132,0.06);color:var(--danger);font-family:'Inter',sans-serif;font-size:15px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;}
+.danger-btn .material-icons{font-size:18px;}
+.version-note{text-align:center;color:var(--text3);font-size:12px;padding:20px;margin-top:8px;}
+.bottom-nav{background:rgba(10,14,26,0.95);backdrop-filter:blur(20px);display:flex;justify-content:space-around;padding:12px 0 28px;border-top:1px solid var(--border);}
+.nav-item{display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:4px 20px;border-radius:12px;}
+.nav-item .material-icons{font-size:24px;color:var(--text3);}
+.nav-item span.label{font-size:10px;color:var(--text3);}
+.nav-item.active{background:var(--primary-dim);}
+.nav-item.active .material-icons,.nav-item.active span.label{color:var(--primary-light);}
+.toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:var(--card);color:var(--text);padding:12px 20px;border-radius:999px;font-size:13px;opacity:0;transition:opacity 0.3s;pointer-events:none;white-space:nowrap;z-index:100;border:1px solid var(--border);}
+.toast.show{opacity:1;}
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="header">
+    <button class="back-btn" onclick="window.location.href='index.html'">
+      <span class="material-icons">arrow_back</span>
+    </button>
+    <div class="header-title">Cài đặt</div>
+  </div>
+
+  <!-- Báo thức -->
+  <div class="section-title">⏰ BÁO THỨC</div>
+  <div class="setting-card">
+    <div class="setting-row">
+      <div class="setting-left">
+        <div class="setting-icon orange"><span class="material-icons">volume_up</span></div>
+        <div>
+          <div class="setting-name">Âm lượng báo thức</div>
+          <div class="setting-desc">Mức âm lượng mặc định</div>
+        </div>
+      </div>
+      <select class="setting-select" id="volumeSel" onchange="saveSetting('volume',this.value)">
+        <option value="low">Nhỏ</option>
+        <option value="medium" selected>Vừa</option>
+        <option value="high">To</option>
+      </select>
+    </div>
+    <div class="setting-row">
+      <div class="setting-left">
+        <div class="setting-icon purple"><span class="material-icons">vibration</span></div>
+        <div>
+          <div class="setting-name">Rung</div>
+          <div class="setting-desc">Rung khi báo thức reo</div>
+        </div>
+      </div>
+      <label class="toggle-wrap">
+        <input type="checkbox" id="vibrateToggle" checked onchange="saveSetting('vibrate',this.checked)">
+        <span class="slider"></span>
+      </label>
+    </div>
+    <div class="setting-row">
+      <div class="setting-left">
+        <div class="setting-icon green"><span class="material-icons">snooze</span></div>
+        <div>
+          <div class="setting-name">Snooze</div>
+          <div class="setting-desc">Cho phép hoãn báo thức</div>
+        </div>
+      </div>
+      <label class="toggle-wrap">
+        <input type="checkbox" id="snoozeToggle" onchange="saveSetting('snooze',this.checked)">
+        <span class="slider"></span>
+      </label>
+    </div>
+  </div>
+
+  <!-- Câu hỏi -->
+  <div class="section-title">🧠 CÂU HỎI</div>
+  <div class="setting-card">
+    <div class="setting-row">
+      <div class="setting-left">
+        <div class="setting-icon purple"><span class="material-icons">format_list_numbered</span></div>
+        <div>
+          <div class="setting-name">Số câu cần trả lời</div>
+          <div class="setting-desc">Dễ: 2 | Vừa: 3 | Khó: 4</div>
+        </div>
+      </div>
+      <div class="setting-value" id="qCountDisplay">Theo độ khó</div>
+    </div>
+    <div class="setting-row">
+      <div class="setting-left">
+        <div class="setting-icon orange"><span class="material-icons">timer</span></div>
+        <div>
+          <div class="setting-name">Thời gian mỗi câu</div>
+          <div class="setting-desc">Hết giờ → câu hỏi mới</div>
+        </div>
+      </div>
+      <select class="setting-select" id="timerSel" onchange="saveSetting('timer',this.value)">
+        <option value="20">20s</option>
+        <option value="30" selected>30s</option>
+        <option value="45">45s</option>
+        <option value="60">60s</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Giao diện -->
+  <div class="section-title">🎨 GIAO DIỆN</div>
+  <div class="setting-card">
+    <div class="setting-row">
+      <div class="setting-left">
+        <div class="setting-icon purple"><span class="material-icons">dark_mode</span></div>
+        <div>
+          <div class="setting-name">Dark Mode</div>
+          <div class="setting-desc">Giao diện tối (mặc định)</div>
+        </div>
+      </div>
+      <label class="toggle-wrap">
+        <input type="checkbox" checked disabled>
+        <span class="slider"></span>
+      </label>
+    </div>
+  </div>
+
+  <!-- Dữ liệu -->
+  <div class="section-title">🗃 DỮ LIỆU</div>
+  <div class="setting-card">
+    <div class="setting-row">
+      <div class="setting-left">
+        <div class="setting-icon green"><span class="material-icons">storage</span></div>
+        <div>
+          <div class="setting-name">Báo thức đã tạo</div>
+        </div>
+      </div>
+      <div class="setting-value" id="alarmCountDisplay">--</div>
+    </div>
+  </div>
+  <button class="danger-btn" onclick="clearAllAlarms()">
+    <span class="material-icons">delete_forever</span>
+    Xóa tất cả báo thức
+  </button>
+
+  <div class="version-note">BaoThuc v1.0 · Made with 💜</div>
+
+  <!-- Bottom nav -->
+  <div class="bottom-nav">
+    <div class="nav-item" onclick="window.location.href='index.html'">
+      <span class="material-icons">alarm</span>
+      <span class="label">Báo thức</span>
+    </div>
+    <div class="nav-item active">
+      <span class="material-icons">tune</span>
+      <span class="label">Cài đặt</span>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+</div>
+<script src="app.js"></script>
+<script>
+function saveSetting(key, val) {
+  localStorage.setItem('bt_setting_' + key, val);
+  showToast('✅ Đã lưu cài đặt');
+}
+function loadSettings() {
+  const vol = localStorage.getItem('bt_setting_volume') || 'medium';
+  document.getElementById('volumeSel').value = vol;
+  document.getElementById('vibrateToggle').checked = localStorage.getItem('bt_setting_vibrate') !== 'false';
+  document.getElementById('snoozeToggle').checked = localStorage.getItem('bt_setting_snooze') === 'true';
+  const timer = localStorage.getItem('bt_setting_timer') || '30';
+  document.getElementById('timerSel').value = timer;
+  document.getElementById('alarmCountDisplay').textContent = getAlarms().length + ' báo thức';
+}
+function clearAllAlarms() {
+  if (!confirm('Xóa tất cả báo thức?')) return;
+  localStorage.removeItem('baothuc_alarms');
+  showToast('🗑 Đã xóa tất cả báo thức');
+  document.getElementById('alarmCountDisplay').textContent = '0 báo thức';
+}
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._t);
+  t._t = setTimeout(() => t.classList.remove('show'), 2000);
+}
+loadSettings();
+</script>
+</body>
+</html>

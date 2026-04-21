@@ -1,0 +1,58 @@
+workflows:
+  ios-capacitor:
+    name: BaoThuc iOS Build
+    max_build_duration: 60
+    environment:
+      node: 18.17.0
+      xcode: latest
+      cocoapods: default
+
+    scripts:
+      - name: Install npm dependencies
+        script: npm install
+
+      - name: Add iOS platform
+        script: |
+          if [ ! -d "ios" ]; then
+            npx cap add ios
+          fi
+
+      - name: Sync Capacitor
+        script: npx cap sync ios
+
+      - name: Set app version
+        script: |
+          PLIST_PATH="ios/App/App/Info.plist"
+          /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString 1.0.0" $PLIST_PATH
+          /usr/libexec/PlistBuddy -c "Set :CFBundleVersion 1" $PLIST_PATH
+
+      - name: Build IPA (unsigned)
+        script: |
+          xcodebuild \
+            -workspace ios/App/App.xcworkspace \
+            -scheme App \
+            -configuration Release \
+            -sdk iphoneos \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            -archivePath $CM_BUILD_DIR/BaoThuc.xcarchive \
+            archive | xcpretty
+
+          # Create unsigned IPA
+          mkdir -p $CM_BUILD_DIR/ipa
+          cd $CM_BUILD_DIR/BaoThuc.xcarchive/Products/Applications
+          mkdir Payload
+          cp -r App.app Payload/
+          zip -r $CM_BUILD_DIR/ipa/BaoThuc.ipa Payload
+
+    artifacts:
+      - $CM_BUILD_DIR/ipa/*.ipa
+      - $CM_BUILD_DIR/BaoThuc.xcarchive
+
+    publishing:
+      email:
+        recipients:
+          - your-email@gmail.com
+        notify:
+          success: true
+          failure: true

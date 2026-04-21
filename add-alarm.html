@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Tạo báo thức — BaoThuc</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --bg:#0a0e1a;--card:#1b1f2c;--card-hi:#262a37;--surface:#171b28;
+  --primary:#6c63ff;--primary-light:#c4c0ff;--primary-dim:rgba(108,99,255,0.15);
+  --success:#43e97b;--danger:#ff6584;
+  --text:#dfe2f3;--text2:#8892b0;--text3:#464555;--border:rgba(255,255,255,0.06);
+}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;display:flex;justify-content:center;}
+.phone{width:390px;min-height:100vh;background:var(--bg);}
+
+/* Header */
+.header{display:flex;align-items:center;gap:14px;padding:52px 24px 16px;}
+.back-btn{width:38px;height:38px;border:none;background:var(--surface);border-radius:12px;color:var(--text);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.back-btn .material-icons{font-size:22px;}
+.header-title{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:20px;}
+.header-right{margin-left:auto;}
+.delete-alarm-btn{background:rgba(255,101,132,0.12);border:none;color:var(--danger);padding:8px 14px;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:4px;}
+.delete-alarm-btn .material-icons{font-size:16px;}
+
+/* Time picker */
+.time-picker{display:flex;align-items:center;justify-content:center;padding:8px 0 4px;}
+.time-col{display:flex;flex-direction:column;align-items:center;width:110px;cursor:ns-resize;user-select:none;}
+.arrow-btn{background:none;border:none;color:var(--text3);cursor:pointer;padding:4px;display:flex;align-items:center;justify-content:center;transition:color 0.2s;}
+.arrow-btn:hover{color:var(--primary-light);}
+.arrow-btn .material-icons{font-size:22px;}
+.num-prev,.num-next{font-family:'Space Grotesk',sans-serif;font-size:30px;font-weight:600;color:var(--text3);opacity:0.4;line-height:1.25;}
+.num-curr{font-family:'Space Grotesk',sans-serif;font-size:72px;font-weight:700;color:var(--text);line-height:1;text-shadow:0 0 30px rgba(108,99,255,0.5);}
+.time-sep{font-family:'Space Grotesk',sans-serif;font-size:64px;font-weight:700;color:var(--primary-light);padding:0 4px;margin-top:24px;opacity:0.8;}
+.time-hint{text-align:center;font-size:11px;font-weight:600;color:var(--text2);letter-spacing:1.2px;text-transform:uppercase;padding:8px 0 20px;}
+
+.divider{height:1px;background:var(--border);margin:0 24px;}
+
+/* Sections */
+.section{padding:18px 24px;}
+.sec-label{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600;margin-bottom:14px;}
+.sec-label .material-icons{font-size:18px;color:var(--primary-light);}
+
+/* Days */
+.days-row{display:flex;gap:8px;}
+.day-btn{width:42px;height:42px;border-radius:999px;border:none;cursor:pointer;font-size:12px;font-weight:700;font-family:'Inter',sans-serif;transition:all 0.2s;}
+.day-btn.on{background:var(--primary);color:#fff;box-shadow:0 4px 14px rgba(108,99,255,0.35);}
+.day-btn.off{background:var(--card);color:var(--text2);}
+
+/* Question type */
+.q-types{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;}
+.q-btn{background:var(--card);border:2px solid transparent;border-radius:16px;padding:16px 8px 14px;cursor:pointer;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;transition:all 0.2s;}
+.q-btn.selected{border-color:var(--primary);background:rgba(108,99,255,0.08);box-shadow:0 0 20px rgba(108,99,255,0.15);}
+.q-btn .emoji{font-size:28px;}
+.q-btn .q-label{font-size:12px;font-weight:600;color:var(--text2);}
+.q-btn.selected .q-label{color:var(--primary-light);}
+
+/* Difficulty */
+.diff-row{display:flex;gap:10px;}
+.diff-btn{flex:1;height:44px;border-radius:999px;border:2px solid transparent;background:var(--card);color:var(--text2);font-family:'Inter',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:all 0.2s;}
+.diff-btn.selected{border-color:var(--primary);background:var(--primary-dim);color:var(--primary-light);}
+
+/* Input */
+.alarm-input{width:100%;background:var(--card);border:1.5px solid transparent;border-radius:14px;padding:14px 16px;color:var(--text);font-family:'Inter',sans-serif;font-size:15px;outline:none;transition:all 0.2s;}
+.alarm-input::placeholder{color:var(--text3);}
+.alarm-input:focus{border-color:rgba(108,99,255,0.4);}
+
+/* Save */
+.save-wrap{padding:8px 24px 40px;}
+.save-btn{width:100%;height:56px;border-radius:999px;border:none;cursor:pointer;background:linear-gradient(135deg,#8781ff,#c4c0ff);color:#1b0091;font-family:'Inter',sans-serif;font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 8px 24px rgba(108,99,255,0.35);transition:transform 0.15s,box-shadow 0.2s;}
+.save-btn:hover{transform:translateY(-2px);box-shadow:0 12px 32px rgba(108,99,255,0.45);}
+.save-btn .material-icons{font-size:20px;}
+</style>
+</head>
+<body>
+<div class="phone">
+  <!-- Header -->
+  <div class="header">
+    <button class="back-btn" onclick="window.location.href='index.html'">
+      <span class="material-icons">arrow_back</span>
+    </button>
+    <div class="header-title" id="pageTitle">Tạo báo thức mới</div>
+    <div class="header-right" id="deleteWrap" style="display:none;">
+      <button class="delete-alarm-btn" id="deleteBtn">
+        <span class="material-icons">delete</span> Xóa
+      </button>
+    </div>
+  </div>
+
+  <!-- Time Picker -->
+  <div class="time-picker">
+    <div class="time-col" id="col-h">
+      <button class="arrow-btn" onclick="changeTime('h',1)"><span class="material-icons">expand_less</span></button>
+      <div class="num-prev" id="h-prev">06</div>
+      <div class="num-curr" id="h-curr">07</div>
+      <div class="num-next" id="h-next">08</div>
+      <button class="arrow-btn" onclick="changeTime('h',-1)"><span class="material-icons">expand_more</span></button>
+    </div>
+    <div class="time-sep">:</div>
+    <div class="time-col" id="col-m">
+      <button class="arrow-btn" onclick="changeTime('m',1)"><span class="material-icons">expand_less</span></button>
+      <div class="num-prev" id="m-prev">29</div>
+      <div class="num-curr" id="m-curr">30</div>
+      <div class="num-next" id="m-next">31</div>
+      <button class="arrow-btn" onclick="changeTime('m',-1)"><span class="material-icons">expand_more</span></button>
+    </div>
+  </div>
+  <div class="time-hint" id="hint">BÁO THỨC SAU 6H 30M</div>
+
+  <div class="divider"></div>
+
+  <!-- Repeat -->
+  <div class="section">
+    <div class="sec-label"><span class="material-icons">repeat</span> Lặp lại</div>
+    <div class="days-row" id="daysRow">
+      <button class="day-btn on" data-d="1">T2</button>
+      <button class="day-btn on" data-d="2">T3</button>
+      <button class="day-btn on" data-d="3">T4</button>
+      <button class="day-btn on" data-d="4">T5</button>
+      <button class="day-btn on" data-d="5">T6</button>
+      <button class="day-btn off" data-d="6">T7</button>
+      <button class="day-btn off" data-d="0">CN</button>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- Question type -->
+  <div class="section">
+    <div class="sec-label"><span class="material-icons">quiz</span> Loại câu hỏi</div>
+    <div class="q-types">
+      <div class="q-btn selected" data-type="math">
+        <div class="emoji">🧮</div><div class="q-label">Toán học</div>
+      </div>
+      <div class="q-btn" data-type="history">
+        <div class="emoji">📜</div><div class="q-label">Lịch sử VN</div>
+      </div>
+      <div class="q-btn" data-type="random">
+        <div class="emoji">🎲</div><div class="q-label">Ngẫu nhiên</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- Difficulty -->
+  <div class="section">
+    <div class="sec-label"><span class="material-icons">psychology</span> Độ khó</div>
+    <div class="diff-row">
+      <button class="diff-btn selected" data-diff="easy">Dễ 🟢</button>
+      <button class="diff-btn" data-diff="medium">Vừa 🟡</button>
+      <button class="diff-btn" data-diff="hard">Khó 🔴</button>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- Name -->
+  <div class="section">
+    <div class="sec-label"><span class="material-icons">label</span> Tên báo thức</div>
+    <input class="alarm-input" id="alarmName" placeholder="Ví dụ: Đi học, Tập gym...">
+  </div>
+
+  <!-- Save -->
+  <div class="save-wrap">
+    <button class="save-btn" id="saveBtn">
+      <span class="material-icons">save</span>
+      LƯU BÁO THỨC
+    </button>
+  </div>
+</div>
+
+<script src="app.js"></script>
+<script>
+let H = 7, M = 30;
+let editId = null;
+
+function pad(n) { return String(n).padStart(2,'0'); }
+function mod(n,m) { return ((n % m) + m) % m; }
+
+function updateClock() {
+  document.getElementById('h-prev').textContent = pad(mod(H+1,24));
+  document.getElementById('h-curr').textContent = pad(H);
+  document.getElementById('h-next').textContent = pad(mod(H-1+24,24));
+  document.getElementById('m-prev').textContent = pad(mod(M+1,60));
+  document.getElementById('m-curr').textContent = pad(M);
+  document.getElementById('m-next').textContent = pad(mod(M-1+60,60));
+  updateHint();
+}
+function changeTime(t, d) {
+  if (t === 'h') H = mod(H+d, 24);
+  else M = mod(M+d, 60);
+  updateClock();
+}
+function updateHint() {
+  const now = new Date();
+  let diff = H*60+M - now.getHours()*60 - now.getMinutes();
+  if (diff <= 0) diff += 1440;
+  const hh = Math.floor(diff/60), mm = diff % 60;
+  document.getElementById('hint').textContent =
+    'BÁO THỨC SAU ' + hh + 'H ' + (mm > 0 ? mm + 'M' : '');
+}
+
+// Days
+document.getElementById('daysRow').addEventListener('click', e => {
+  const btn = e.target.closest('.day-btn');
+  if (!btn) return;
+  btn.classList.toggle('on');
+  btn.classList.toggle('off');
+});
+
+// Question type
+document.querySelectorAll('.q-btn').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.q-btn').forEach(x => x.classList.remove('selected'));
+  b.classList.add('selected');
+}));
+
+// Difficulty
+document.querySelectorAll('.diff-btn').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.diff-btn').forEach(x => x.classList.remove('selected'));
+  b.classList.add('selected');
+}));
+
+// Touch swipe time picker
+['col-h','col-m'].forEach(id => {
+  const el = document.getElementById(id);
+  let sy = 0;
+  el.addEventListener('touchstart', e => { sy = e.touches[0].clientY; });
+  el.addEventListener('touchend', e => {
+    const dy = sy - e.changedTouches[0].clientY;
+    if (Math.abs(dy) > 20) changeTime(id === 'col-h' ? 'h' : 'm', dy > 0 ? 1 : -1);
+  });
+});
+
+// Load for edit
+const params = new URLSearchParams(location.search);
+editId = params.get('id');
+if (editId) {
+  const alarm = getAlarm(editId);
+  if (alarm) {
+    document.getElementById('pageTitle').textContent = 'Sửa báo thức';
+    document.getElementById('deleteWrap').style.display = 'block';
+    H = alarm.hour; M = alarm.minute;
+    document.getElementById('alarmName').value = alarm.name || '';
+    // Days
+    document.querySelectorAll('.day-btn').forEach(b => {
+      const d = parseInt(b.dataset.d);
+      const on = (alarm.days||[]).includes(d);
+      b.className = 'day-btn ' + (on ? 'on' : 'off');
+    });
+    // Type
+    document.querySelectorAll('.q-btn').forEach(b => {
+      b.classList.toggle('selected', b.dataset.type === alarm.type);
+    });
+    // Diff
+    document.querySelectorAll('.diff-btn').forEach(b => {
+      b.classList.toggle('selected', b.dataset.diff === alarm.difficulty);
+    });
+    // Delete
+    document.getElementById('deleteBtn').onclick = () => {
+      if (confirm('Xóa báo thức này?')) {
+        deleteAlarm(editId);
+        window.location.href = 'index.html';
+      }
+    };
+  }
+}
+updateClock(); setInterval(updateHint, 60000);
+
+// Save
+document.getElementById('saveBtn').addEventListener('click', () => {
+  const days = [...document.querySelectorAll('.day-btn.on')].map(b => parseInt(b.dataset.d));
+  const type = document.querySelector('.q-btn.selected')?.dataset.type || 'math';
+  const diff = document.querySelector('.diff-btn.selected')?.dataset.diff || 'easy';
+  const name = document.getElementById('alarmName').value.trim();
+  const alarm = { hour: H, minute: M, days, type, difficulty: diff, name, enabled: true };
+  if (editId) {
+    alarm.id = editId;
+    updateAlarm(alarm);
+  } else {
+    addAlarm(alarm);
+  }
+  window.location.href = 'index.html';
+});
+</script>
+</body>
+</html>

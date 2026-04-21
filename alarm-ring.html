@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>BaoThuc — Báo thức</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --bg:#0a0e1a;--card:#1a1e2e;--elevated:#252938;
+  --primary:#6c63ff;--primary-light:#c4c0ff;
+  --success:#43e97b;--danger:#ff6584;--warning:#f7971e;
+  --text:#dfe2f3;--text2:#8892b0;--text3:#3a3f52;
+}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;display:flex;justify-content:center;overflow:hidden;}
+.phone{width:390px;height:100vh;background:var(--bg);position:relative;display:flex;flex-direction:column;overflow:hidden;}
+.glow-top{position:absolute;top:-60px;left:50%;transform:translateX(-50%);width:300px;height:300px;background:radial-gradient(circle,rgba(108,99,255,0.15) 0%,transparent 70%);pointer-events:none;z-index:0;}
+.pulse-bg{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 20%,rgba(255,101,132,0.07) 0%,transparent 55%);animation:pulse 2.5s ease-in-out infinite;pointer-events:none;z-index:0;}
+@keyframes pulse{0%,100%{opacity:0.4;}50%{opacity:1;}}
+.content{position:relative;z-index:1;flex:1;display:flex;flex-direction:column;padding:52px 24px 0;}
+.clock-time{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:80px;line-height:1;color:#fff;letter-spacing:-2px;}
+.clock-sub{font-size:13px;font-weight:600;color:var(--text2);letter-spacing:1px;text-transform:uppercase;margin-top:4px;}
+.alarm-tag{display:inline-flex;align-items:center;gap:6px;margin-top:6px;font-size:14px;font-weight:600;color:var(--text);}
+.quiz-card{background:var(--card);border-radius:24px;padding:22px;margin-top:auto;margin-bottom:8px;box-shadow:0 20px 60px rgba(0,0,0,0.5);}
+.card-header{display:flex;align-items:center;gap:10px;margin-bottom:16px;}
+.header-icon{width:36px;height:36px;background:var(--elevated);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;}
+.header-text{font-size:14px;font-weight:600;color:var(--text2);}
+.q-math{text-align:center;font-family:'Space Grotesk',sans-serif;font-size:42px;font-weight:700;color:var(--text);margin-bottom:20px;letter-spacing:-1px;}
+.q-history{font-size:18px;font-weight:600;color:var(--text);margin-bottom:20px;line-height:1.5;}
+.abcd-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px;}
+.ans-math{height:68px;border-radius:16px;border:1.5px solid rgba(255,255,255,0.05);background:var(--elevated);color:var(--text);font-family:'Space Grotesk',sans-serif;font-size:24px;font-weight:700;cursor:pointer;transition:all 0.15s;width:100%;}
+.ans-math:hover{background:#2e3347;border-color:rgba(108,99,255,0.3);}
+.ans-hist{height:64px;border-radius:16px;border:1.5px solid rgba(255,255,255,0.05);background:var(--elevated);color:var(--text);font-family:'Inter',sans-serif;font-size:15px;font-weight:600;cursor:pointer;transition:all 0.15s;display:flex;align-items:center;gap:12px;padding:0 16px;width:100%;}
+.ans-hist:hover{background:#2e3347;border-color:rgba(108,99,255,0.3);}
+.letter-badge{width:28px;height:28px;border-radius:8px;background:rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--text2);flex-shrink:0;}
+.correct{background:rgba(67,233,123,0.15)!important;border-color:var(--success)!important;color:var(--success)!important;animation:pop 0.35s ease;}
+.wrong{background:rgba(255,101,132,0.15)!important;border-color:var(--danger)!important;color:var(--danger)!important;animation:shk 0.4s ease;}
+@keyframes pop{0%,100%{transform:scale(1);}50%{transform:scale(1.04);}}
+@keyframes shk{0%,100%{transform:translateX(0);}20%{transform:translateX(-7px);}40%{transform:translateX(7px);}60%{transform:translateX(-4px);}80%{transform:translateX(4px);}}
+.countdown-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px;}
+.cd-left{font-size:13px;font-weight:600;color:var(--warning);}
+.cd-right{font-size:12px;color:var(--text3);}
+.prog-track{height:5px;background:rgba(255,255,255,0.07);border-radius:999px;overflow:hidden;}
+.prog-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,#f7971e,#ffd200);transition:width 1s linear;}
+.bottom-area{position:relative;z-index:1;padding:12px 0 32px;display:flex;justify-content:center;}
+.vol-btn{background:none;border:none;color:var(--text3);font-family:'Inter',sans-serif;font-size:13px;cursor:pointer;display:flex;align-items:center;gap:6px;}
+.vol-btn .material-icons{font-size:18px;}
+.toast{position:absolute;bottom:110px;left:50%;transform:translateX(-50%);background:rgba(255,101,132,0.9);color:#fff;padding:10px 20px;border-radius:999px;font-size:13px;font-weight:600;opacity:0;transition:opacity 0.3s;pointer-events:none;white-space:nowrap;z-index:10;}
+.toast.show{opacity:1;}
+/* Streak counter */
+.streak{position:absolute;top:52px;right:24px;z-index:2;background:rgba(108,99,255,0.15);border-radius:999px;padding:5px 12px;font-size:12px;font-weight:700;color:var(--primary-light);}
+/* Difficulty indicator */
+.diff-indicator{display:flex;gap:4px;align-items:center;margin-bottom:8px;}
+.diff-dot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,0.1);}
+.diff-dot.active{background:var(--warning);}
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="glow-top"></div>
+  <div class="pulse-bg"></div>
+  <div class="streak" id="streak">🔥 0 đúng</div>
+
+  <div class="content">
+    <div class="clock-time" id="clock">07:30</div>
+    <div class="clock-sub" id="cdate">THỨ HAI, 21/04</div>
+    <div class="alarm-tag" id="alarmTag">🔔 Đi học</div>
+
+    <div class="quiz-card">
+      <div class="card-header">
+        <div class="header-icon" id="q-icon">🧮</div>
+        <div style="flex:1;">
+          <div class="header-text" id="q-title">Giải toán để tắt báo thức</div>
+          <div class="diff-indicator" id="diffDots"></div>
+        </div>
+        <div style="font-size:11px;color:var(--text3);" id="qCount">1/3</div>
+      </div>
+
+      <div id="question-display"></div>
+      <div class="abcd-grid" id="abcd-grid"></div>
+
+      <div class="countdown-row">
+        <div class="cd-left">⏱ Còn <span id="secs">30</span>s</div>
+        <div class="cd-right" id="pct">100%</div>
+      </div>
+      <div class="prog-track"><div class="prog-fill" id="prog" style="width:100%"></div></div>
+    </div>
+  </div>
+
+  <div class="bottom-area">
+    <button class="vol-btn">
+      <span class="material-icons">volume_off</span>
+      Giảm âm lượng
+    </button>
+  </div>
+
+  <div class="toast" id="toast">Sai rồi! Thử lại nhé 💪</div>
+</div>
+
+<script src="app.js"></script>
+<script>
+const LETTERS = ['A','B','C','D'];
+const QUOTES = [
+  'Chào buổi sáng! Hôm nay là một ngày tuyệt vời 🌅',
+  'Một ngày mới tràn đầy cơ hội đang chờ bạn! 💪',
+  'Dậy sớm là bí quyết của người thành công 🌟',
+  'Hãy bắt đầu ngày mới với nụ cười! 😊',
+  'Kiên trì mỗi ngày sẽ tạo nên sự khác biệt 🔥',
+  'Thành công đang đợi người chịu dậy sớm ⭐',
+];
+
+// ---- Math generator ----
+function genMath(difficulty) {
+  const d = difficulty || 'easy';
+  let a, b, op, ans;
+  const ops = d === 'easy' ? ['+','-'] : d === 'medium' ? ['+','-','×'] : ['+','-','×','÷'];
+  op = ops[Math.floor(Math.random()*ops.length)];
+  if (op === '+') {
+    const max = d==='easy'?50:d==='medium'?200:999;
+    a = Math.floor(Math.random()*max)+5; b = Math.floor(Math.random()*max)+5; ans = a+b;
+  } else if (op === '-') {
+    const max = d==='easy'?50:d==='medium'?200:999;
+    a = Math.floor(Math.random()*max)+20; b = Math.floor(Math.random()*(a-1))+1; ans = a-b;
+  } else if (op === '×') {
+    const max = d==='medium'?12:20;
+    a = Math.floor(Math.random()*max)+2; b = Math.floor(Math.random()*max)+2; ans = a*b;
+  } else {
+    const maxD = d==='hard'?15:10;
+    b = Math.floor(Math.random()*(maxD-1))+2;
+    ans = Math.floor(Math.random()*19)+2; a = ans*b;
+  }
+  const range = d==='easy'?8:d==='medium'?15:25;
+  const wrongs = new Set();
+  while (wrongs.size < 3) {
+    let w = ans + Math.floor(Math.random()*range*2) - range;
+    if (w !== ans && w > 0) wrongs.add(w);
+  }
+  const opts = [ans, ...wrongs].sort(() => Math.random()-0.5);
+  return { q: `${a} ${op} ${b} = ?`, opts, ans: opts.indexOf(ans) };
+}
+
+// ---- History bank ----
+const HIST_EASY = [
+  {q:'Ngày Quốc khánh Việt Nam là ngày nào?',opts:['19/8','2/9','30/4','1/5'],ans:1},
+  {q:'Hồ Chí Minh đọc Tuyên ngôn Độc lập tại đâu?',opts:['Hà Nội','Huế','Sài Gòn','Hải Phòng'],ans:0},
+  {q:'Chiến thắng Điện Biên Phủ vào năm nào?',opts:['1952','1953','1954','1955'],ans:2},
+  {q:'Tên thật của Chủ tịch Hồ Chí Minh?',opts:['Nguyễn Tất Thành','Nguyễn Sinh Cung','Lý Thụy','Nguyễn Ái Quốc'],ans:1},
+  {q:'Ngày giải phóng miền Nam là?',opts:['28/4/1975','29/4/1975','30/4/1975','1/5/1975'],ans:2},
+  {q:'Thủ đô của Việt Nam là?',opts:['Huế','Sài Gòn','Hà Nội','Đà Nẵng'],ans:2},
+];
+const HIST_MED = [
+  {q:'Trận Bạch Đằng 938 do ai chỉ huy?',opts:['Lý Thường Kiệt','Trần Hưng Đạo','Ngô Quyền','Đinh Bộ Lĩnh'],ans:2},
+  {q:'Kinh đô Thăng Long được lập năm nào?',opts:['968','1010','1054','1076'],ans:1},
+  {q:'Ai là vua đầu tiên của triều Nguyễn?',opts:['Minh Mạng','Thiệu Trị','Gia Long','Tự Đức'],ans:2},
+  {q:'Hiệp định Paris về VN ký kết năm nào?',opts:['1971','1972','1973','1974'],ans:2},
+  {q:'Cuộc khởi nghĩa Hai Bà Trưng năm nào?',opts:['39','40','41','42'],ans:1},
+  {q:'Triều đại nào tồn tại lâu nhất trong lịch sử VN?',opts:['Nhà Lý','Nhà Trần','Nhà Lê','Nhà Nguyễn'],ans:2},
+  {q:'Hiệp định Giơnevơ ký kết năm nào?',opts:['1952','1953','1954','1955'],ans:2},
+  {q:'Ai là người lập ra nhà Đinh?',opts:['Đinh Tiên Hoàng','Lê Hoàn','Lý Công Uẩn','Trần Cảnh'],ans:0},
+];
+const HIST_HARD = [
+  {q:'Lý Thường Kiệt đánh bại quân Tống tại đâu?',opts:['Sông Như Nguyệt','Sông Bạch Đằng','Sông Cầu','Đèo Hải Vân'],ans:0},
+  {q:'Văn Miếu - Quốc Tử Giám xây dựng năm nào?',opts:['1010','1054','1070','1076'],ans:2},
+  {q:'Ai lãnh đạo phong trào Cần Vương?',opts:['Phan Bội Châu','Tôn Thất Thuyết','Hoàng Hoa Thám','Phan Châu Trinh'],ans:1},
+  {q:'Trận Điện Biên Phủ kéo dài bao nhiêu ngày?',opts:['45','55','65','75'],ans:1},
+  {q:'Tổng khởi nghĩa Tháng Tám 1945 bắt đầu ngày?',opts:['14/8','15/8','19/8','2/9'],ans:2},
+  {q:'Nhà Hồ tồn tại trong bao nhiêu năm?',opts:['5','7','9','11'],ans:1},
+  {q:'Vua Lê Lợi lập ra triều đại nào năm 1428?',opts:['Nhà Trần','Nhà Lê','Nhà Hồ','Nhà Mạc'],ans:1},
+  {q:'Nước Đại Việt đổi tên thành Việt Nam năm nào?',opts:['1802','1804','1806','1810'],ans:1},
+];
+
+function getHistBank(diff) {
+  return diff==='easy'?HIST_EASY : diff==='medium'?HIST_MED : HIST_HARD;
+}
+
+// ---- App state ----
+let correctIdx=0, timer=30, timerInt=null, locked=false, isMath=true;
+let streakCount=0, correctNeeded=3, correctSoFar=0;
+let alarm=null, alarmType='random', alarmDiff='easy';
+let histPools={easy:[...HIST_EASY],medium:[...HIST_MED],hard:[...HIST_HARD]};
+let histIdxs={easy:0,medium:0,hard:0};
+
+function nextHist(diff) {
+  const pool = histPools[diff];
+  let idx = histIdxs[diff];
+  if (idx >= pool.length) {
+    histPools[diff] = [...getHistBank(diff)].sort(()=>Math.random()-0.5);
+    histIdxs[diff] = 0; idx = 0;
+  }
+  histIdxs[diff]++;
+  return pool[idx];
+}
+
+function decideType() {
+  if (alarmType === 'math') return 'math';
+  if (alarmType === 'history') return 'history';
+  return Math.random() > 0.5 ? 'math' : 'history';
+}
+
+function renderDiffDots() {
+  const lvl = alarmDiff==='easy'?1:alarmDiff==='medium'?2:3;
+  document.getElementById('diffDots').innerHTML =
+    [1,2,3].map(i=>`<div class="diff-dot ${i<=lvl?'active':''}"></div>`).join('');
+}
+
+function updateQCount() {
+  document.getElementById('qCount').textContent = `${correctSoFar+1}/${correctNeeded}`;
+}
+
+function newQuestion() {
+  locked = false;
+  isMath = decideType() === 'math';
+  const q = isMath ? genMath(alarmDiff) : nextHist(alarmDiff);
+  correctIdx = q.ans;
+
+  document.getElementById('q-icon').textContent = isMath ? '🧮' : '📜';
+  document.getElementById('q-title').textContent = isMath
+    ? 'Giải toán để tắt báo thức' : 'Lịch sử Việt Nam';
+  updateQCount();
+
+  const qd = document.getElementById('question-display');
+  qd.className = isMath ? 'q-math' : 'q-history';
+  qd.textContent = q.q;
+
+  const grid = document.getElementById('abcd-grid');
+  grid.innerHTML = '';
+  q.opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    if (isMath) {
+      btn.className = 'ans-math'; btn.textContent = opt;
+    } else {
+      btn.className = 'ans-hist';
+      btn.innerHTML = `<span class="letter-badge">${LETTERS[i]}</span>${opt}`;
+    }
+    btn.onclick = () => check(btn, i);
+    grid.appendChild(btn);
+  });
+  resetTimer();
+}
+
+function resetTimer() {
+  clearInterval(timerInt);
+  timer = 30;
+  updateTimer();
+  timerInt = setInterval(() => {
+    timer--; updateTimer();
+    if (timer <= 0) { clearInterval(timerInt); newQuestion(); }
+  }, 1000);
+}
+function updateTimer() {
+  document.getElementById('secs').textContent = timer;
+  const p = Math.round(timer/30*100);
+  document.getElementById('pct').textContent = p+'%';
+  document.getElementById('prog').style.width = p+'%';
+}
+
+function check(btn, idx) {
+  if (locked) return;
+  locked = true;
+  clearInterval(timerInt);
+  if (idx === correctIdx) {
+    btn.classList.add('correct');
+    streakCount++; correctSoFar++;
+    document.getElementById('streak').textContent = '🔥 ' + streakCount + ' đúng';
+    if (correctSoFar >= correctNeeded) {
+      setTimeout(goSuccess, 500);
+    } else {
+      updateQCount();
+      setTimeout(newQuestion, 700);
+    }
+  } else {
+    btn.classList.add('wrong');
+    streakCount = 0;
+    document.getElementById('streak').textContent = '🔥 0 đúng';
+    const t = document.getElementById('toast');
+    t.classList.add('show');
+    setTimeout(() => { t.classList.remove('show'); btn.classList.remove('wrong'); newQuestion(); }, 900);
+  }
+}
+
+function goSuccess() {
+  clearActiveAlarm();
+  localStorage.setItem('baothuc_quote', QUOTES[Math.floor(Math.random()*QUOTES.length)]);
+  window.location.href = 'success.html';
+}
+
+// Clock
+function tick() {
+  const n = new Date();
+  document.getElementById('clock').textContent =
+    String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');
+  const days=['CHỦ NHẬT','THỨ HAI','THỨ BA','THỨ TƯ','THỨ NĂM','THỨ SÁU','THỨ BẢY'];
+  const months=['THÁNG 1','THÁNG 2','THÁNG 3','THÁNG 4','THÁNG 5','THÁNG 6','THÁNG 7','THÁNG 8','THÁNG 9','THÁNG 10','THÁNG 11','THÁNG 12'];
+  document.getElementById('cdate').textContent = days[n.getDay()]+', '+n.getDate()+' '+months[n.getMonth()];
+}
+tick(); setInterval(tick, 1000);
+
+// Load active alarm
+alarm = getActiveAlarm();
+if (alarm) {
+  alarmType = alarm.type || 'random';
+  alarmDiff = alarm.difficulty || 'easy';
+  correctNeeded = alarmDiff==='easy'?2:alarmDiff==='medium'?3:4;
+  document.getElementById('alarmTag').textContent = '🔔 ' + (alarm.name || 'Báo thức');
+}
+renderDiffDots();
+newQuestion();
+</script>
+</body>
+</html>
